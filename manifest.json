@@ -1,0 +1,18 @@
+{
+  "name": "WhatDoAIStudy? — Orientación Vocacional con IA",
+  "short_name": "WhatDoAIStudy?",
+  "description": "Descubre qué carrera estudiar y en qué universidades según tus materias favoritas y ubicación usando IA.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

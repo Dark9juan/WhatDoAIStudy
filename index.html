@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>WhatDoAIStudy? — Descubre tu carrera y universidad con IA</title>
+  
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <link rel="manifest" href="manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="default" class="min-h-screen">
+
+  <div class="ambient-glow"></div>
+
+  <!-- Navbar -->
+  <header class="theme-card border-b sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo WhatDoAIStudy? -->
+      <a href="#" class="flex items-center group">
+        <div class="bg-[#0e1522] h-11 md:h-12 px-4 rounded-xl border border-slate-700/80 shadow-md overflow-hidden flex items-center justify-center gap-2">
+          <span class="text-xl">🎓</span>
+          <span class="font-display text-lg md:text-xl font-bold tracking-tight text-white">
+            WhatDo<span style="color: var(--accent-secondary)">AI</span>Study?
+          </span>
+        </div>
+      </a>
+
+      <!-- Selector de Temas Visuales Académicos -->
+      <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full border shadow-sm" style="border-color: var(--border-color); background-color: var(--bg-input)">
+        <span class="text-[11px] font-bold uppercase tracking-wider theme-muted hidden md:inline mr-1">Enfoque:</span>
+        
+        <button onclick="setTheme('default')" title="Campus Nocturno (Índigo / Cian)" data-theme-btn="default"
+          class="theme-dot active-dot w-5 h-5 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 transition"></button>
+        
+        <button onclick="setTheme('ingenieria')" title="Ingeniería y Tech (Azul / Cian)" data-theme-btn="ingenieria"
+          class="theme-dot w-5 h-5 rounded-full bg-gradient-to-tr from-slate-900 to-cyan-400 border border-cyan-400/50 transition"></button>
+        
+        <button onclick="setTheme('salud')" title="Ciencias de la Salud (Blanco / Esmeralda)" data-theme-btn="salud"
+          class="theme-dot w-5 h-5 rounded-full bg-gradient-to-tr from-white to-emerald-500 border border-emerald-400 transition"></button>
+        
+        <button onclick="setTheme('humanidades')" title="Humanidades y Artes (Claro / Ámbar)" data-theme-btn="humanidades"
+          class="theme-dot w-5 h-5 rounded-full bg-gradient-to-tr from-amber-50 to-orange-500 border border-orange-400 transition"></button>
+        
+        <button onclick="setTheme('negocios')" title="Negocios y Finanzas (Azul Marino / Dorado)" data-theme-btn="negocios"
+          class="theme-dot w-5 h-5 rounded-full bg-gradient-to-tr from-blue-950 to-amber-400 border border-amber-400/50 transition"></button>
+      </div>
+
+      <!-- Botones Derecha: Música Lo-Fi, Guardados y Config -->
+      <div class="flex items-center gap-2">
+        <button id="musicBtn" onclick="toggleAmbientMusic()" 
+          class="theme-input border text-xs font-bold px-3 py-2 rounded-xl hover:opacity-85 transition flex items-center gap-1.5"
+          title="Activar/Desactivar música Lo-Fi de concentración">
+          <span id="musicIcon">🔇</span>
+          <span id="musicLabel" class="hidden md:inline">Lo-Fi Study</span>
+        </button>
+
+        <button onclick="toggleFavoritesModal()" class="theme-input border text-xs font-bold px-3 py-2 rounded-xl hover:opacity-85 transition flex items-center gap-1.5">
+          <span>🔖</span>
+          <span class="hidden sm:inline">Mi Ruta</span>
+          <span id="favCounter" class="theme-badge px-1.5 py-0.2 rounded-md text-[11px]">0</span>
+        </button>
+
+        <button onclick="toggleConfig()" class="theme-input border text-xs font-bold px-3 py-2 rounded-xl hover:opacity-85 transition">
+          ⚙️ API Keys
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-7 space-y-8 relative z-10">
+
+    <!-- Hero Intro -->
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <div class="inline-flex items-center gap-2 theme-badge border px-3 py-1 rounded-full text-xs font-bold">
+        <span>🧭 Orientación Vocacional Inteligente</span>
+      </div>
+      <h2 class="font-display text-2xl md:text-4xl font-bold tracking-tight">
+        ¿No sabes qué carrera estudiar?
+      </h2>
+      <p class="text-sm md:text-base theme-muted">
+        Selecciona las materias que más disfrutas, dinos dónde vives y descubre las carreras ideales junto con universidades reales donde cursarlas.
+      </p>
+    </div>
+
+    <!-- Panel de API Keys (Opcional) -->
+    <section id="configPanel" class="hidden theme-card border rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-primary)">
+          Configuración Avanzada (Opcional — ya conectado a los servidores WhatDoAI)
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs theme-muted mb-1">OpenRouter API Key</label>
+          <input type="password" id="openrouterKey" placeholder="sk-or-v1-..." 
+            class="theme-input w-full border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs theme-muted mb-1">Groq API Key</label>
+          <input type="password" id="groqKey" placeholder="gsk_..." 
+            class="theme-input w-full border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs theme-muted mb-1">Google Gemini API Key</label>
+          <input type="password" id="geminiKey" placeholder="AIzaSy..." 
+            class="theme-input w-full border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="saveKeys()" class="theme-gradient-btn text-xs font-bold px-5 py-2.5 rounded-xl transition">
+          Guardar configuración
+        </button>
+      </div>
+    </section>
+
+    <!-- Formulario Principal -->
+    <section class="theme-card border rounded-3xl p-6 md:p-8 space-y-7 shadow-xl">
+      
+      <!-- 1. Materias Favoritas -->
+      <div>
+        <div class="flex items-center justify-between mb-3.5">
+          <label class="text-sm md:text-base font-extrabold flex items-center gap-2">
+            <span class="theme-gradient-btn w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs font-bold">1</span>
+            ¿Qué materias o áreas te apasionan?
+          </label>
+          <span class="text-xs theme-muted hidden sm:inline">Selecciona varias para combinar perfiles</span>
+        </div>
+        <div id="subjectsContainer" class="flex flex-wrap gap-2.5"></div>
+      </div>
+
+      <hr style="border-color: var(--border-color)" />
+
+      <!-- 2. Ubicación (País y Estado / Ciudad) -->
+      <div>
+        <div class="flex items-center justify-between mb-3.5">
+          <label class="text-sm md:text-base font-extrabold flex items-center gap-2">
+            <span class="theme-gradient-btn w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs font-bold">2</span>
+            ¿Dónde te gustaría estudiar?
+          </label>
+          <span class="text-xs theme-muted hidden sm:inline">Para recomendarte universidades locales y nacionales</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold theme-muted mb-1.5">País *</label>
+            <input type="text" id="countryInput" value="México" placeholder="Ej: México, España, Colombia, Argentina..." 
+              class="theme-input w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold theme-muted mb-1.5">Estado / Provincia <span class="font-normal">(Opcional)</span></label>
+            <input type="text" id="stateInput" placeholder="Ej: Durango, Coahuila, CDMX, Madrid..." 
+              class="theme-input w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold theme-muted mb-1.5">Tipo de institución</label>
+            <select id="uniTypeInput" class="theme-input w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none">
+              <option value="Públicas y Privadas">Ambas (Públicas y Privadas)</option>
+              <option value="Solo Universidades Públicas">Solo Universidades Públicas</option>
+              <option value="Solo Universidades Privadas">Solo Universidades Privadas</option>
+              <option value="Modalidad en Línea / Híbrida">En Línea / Híbrida</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border-color: var(--border-color)" />
+
+      <!-- 3. Cantidad y Habilidades / Metas -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label class="text-sm md:text-base font-extrabold flex items-center gap-2 mb-3.5">
+            <span class="theme-gradient-btn w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs font-bold">3</span>
+            ¿Cuántas carreras?
+          </label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" onclick="selectCount(3)" data-count="3" class="count-btn chip-btn active border py-2.5 rounded-xl font-extrabold text-sm transition">
+              3
+            </button>
+            <button type="button" onclick="selectCount(5)" data-count="5" class="count-btn chip-btn border py-2.5 rounded-xl font-extrabold text-sm transition">
+              5
+            </button>
+            <button type="button" onclick="selectCount(8)" data-count="8" class="count-btn chip-btn border py-2.5 rounded-xl font-extrabold text-sm transition">
+              8
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="text-sm md:text-base font-extrabold flex items-center gap-2 mb-3.5">
+            <span class="theme-gradient-btn w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs font-bold">4</span>
+            Intereses o metas extra <span class="text-xs font-normal theme-muted">(Opcional)</span>
+          </label>
+          <input type="text" id="extraPrompt" 
+            placeholder="Ej: Me gusta programar pero también el diseño, busco alta salida laboral, trabajo remoto o contacto con personas..." 
+            class="theme-input w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none transition" />
+        </div>
+      </div>
+
+      <!-- Botón Principal -->
+      <div class="pt-2">
+        <button id="generateBtn" onclick="generateCareers()" 
+          class="theme-gradient-btn w-full font-extrabold text-base py-4 px-6 rounded-2xl flex items-center justify-center gap-2.5">
+          <span>🎓 Descubrir qué estudiar con WhatDoAIStudy?</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Estado de Carga -->
+    <div id="loadingState" class="hidden space-y-5 pt-2">
+      <div class="flex items-center justify-center gap-3">
+        <div class="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin" style="border-color: var(--accent-primary); border-top-color: transparent;"></div>
+        <p id="loadingText" class="font-bold text-sm md:text-base animate-pulse">Analizando planes de estudio y universidades...</p>
+      </div>
+      <div id="skeletonGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+
+    <!-- Error -->
+    <div id="errorBox" class="hidden bg-red-500/15 border border-red-500 text-red-500 px-5 py-4 rounded-2xl text-sm font-semibold"></div>
+
+    <!-- Resultados -->
+    <section id="resultsSection" class="hidden space-y-5 pt-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-2xl font-bold">Carreras Recomendadas para Ti</h2>
+          <p id="engineUsedLabel" class="text-xs theme-muted"></p>
+        </div>
+        <span id="resultsBadge" class="theme-badge border text-xs font-extrabold px-3.5 py-1.5 rounded-full"></span>
+      </div>
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Ruta Guardada -->
+  <div id="favoritesModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="theme-card border rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-color)">
+        <h3 class="font-display text-xl font-bold flex items-center gap-2">
+          <span>🔖</span> Mi Ruta Vocacional Guardada
+        </h3>
+        <div class="flex items-center gap-2">
+          <button onclick="exportFavoritesJSON()" title="Descargar respaldo en JSON" class="theme-badge border px-3 py-1.5 rounded-lg text-xs font-bold hover:opacity-80 transition">
+            ⬇ Exportar .json
+          </button>
+          <label title="Cargar ruta desde archivo JSON" class="theme-input border px-3 py-1.5 rounded-lg text-xs font-bold hover:opacity-80 transition cursor-pointer">
+            ⬆ Importar .json
+            <input type="file" accept=".json" onchange="importFavoritesJSON(event)" class="hidden" />
+          </label>
+          <button onclick="toggleFavoritesModal()" class="theme-input border px-3 py-1.5 rounded-lg text-xs font-bold hover:opacity-80">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="favoritesList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    // Conectado al mismo Worker de Cloudflare
+    const CLOUDFLARE_WORKER_URL = 'https://whatdoaiplay-api.dark9juan.workers.dev/';
+
+    const SUBJECTS = [
+      { id: 'Matemáticas y Lógica', label: '📐 Matemáticas y Lógica', theme: 'ingenieria' },
+      { id: 'Programación e IA', label: '💻 Programación e IA', theme: 'ingenieria' },
+      { id: 'Física y Robótica', label: '⚙️ Física y Robótica', theme: 'ingenieria' },
+      { id: 'Biología y Medicina', label: '🧬 Biología y Salud', theme: 'salud' },
+      { id: 'Química y Laboratorio', label: '🧪 Química y Farmacia', theme: 'salud' },
+      { id: 'Psicología y Conducta', label: '🧠 Psicología', theme: 'salud' },
+      { id: 'Arte, Diseño y Multimedia', label: '🎨 Diseño y Multimedia', theme: 'humanidades' },
+      { id: 'Historia, Derecho y Política', label: '⚖️ Derecho y Sociales', theme: 'humanidades' },
+      { id: 'Idiomas y Comunicación', label: '🌍 Idiomas y Comunicación', theme: 'humanidades' },
+      { id: 'Economía y Finanzas', label: '📈 Economía y Finanzas', theme: 'negocios' },
+      { id: 'Negocios y Emprendimiento', label: '💼 Negocios y Gestión', theme: 'negocios' },
+      { id: 'Medio Ambiente y Sustentabilidad', label: '🌱 Ecología y Energía', theme: 'salud' }
+    ];
+
+    let selectedSubjects = new Set(['Programación e IA', 'Matemáticas y Lógica']);
+    let selectedCount = 3;
+    let savedFavorites = JSON.parse(localStorage.getItem('whatdoaistudy_favs') || '[]');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChips('subjectsContainer', SUBJECTS, selectedSubjects);
+      updateFavCounter();
+
+      const savedTheme = localStorage.getItem('whatdoaistudy_theme') || 'default';
+      setTheme(savedTheme);
+
+      const savedOpenRouter = localStorage.getItem('whatdoaiplay_openrouter_key');
+      const savedGroq = localStorage.getItem('whatdoaiplay_groq_key');
+      const savedGemini = localStorage.getItem('whatdoaiplay_gemini_key');
+
+      if (savedOpenRouter) document.getElementById('openrouterKey').value = savedOpenRouter;
+      if (savedGroq) document.getElementById('groqKey').value = savedGroq;
+      if (savedGemini) document.getElementById('geminiKey').value = savedGemini;
+    });
+
+    function setTheme(themeName) {
+      document.body.setAttribute('data-theme', themeName);
+      localStorage.setItem('whatdoaistudy_theme', themeName);
+      document.querySelectorAll('.theme-dot').forEach(dot => {
+        dot.classList.toggle('active-dot', dot.dataset.themeBtn === themeName);
+      });
+    }
+
+    function toggleConfig() {
+      document.getElementById('configPanel').classList.toggle('hidden');
+    }
+
+    function saveKeys() {
+      const orKey = document.getElementById('openrouterKey').value.trim();
+      const groqKey = document.getElementById('groqKey').value.trim();
+      const gKey = document.getElementById('geminiKey').value.trim();
+
+      if (orKey) localStorage.setItem('whatdoaiplay_openrouter_key', orKey);
+      if (groqKey) localStorage.setItem('whatdoaiplay_groq_key', groqKey);
+      if (gKey) localStorage.setItem('whatdoaiplay_gemini_key', gKey);
+
+      document.getElementById('configPanel').classList.add('hidden');
+    }
+
+    function renderChips(containerId, items, stateSet) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = item.label;
+        btn.className = `chip-btn border px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold ${stateSet.has(item.id) ? 'active' : ''}`;
+        btn.onclick = () => {
+          if (stateSet.has(item.id)) {
+            stateSet.delete(item.id);
+            btn.classList.remove('active');
+          } else {
+            stateSet.add(item.id);
+            btn.classList.add('active');
+            if (item.theme) setTheme(item.theme);
+          }
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function selectCount(num) {
+      selectedCount = num;
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.count) === num);
+      });
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function renderSkeletons(count) {
+      const grid = document.getElementById('skeletonGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        grid.innerHTML += `
+          <div class="theme-card border rounded-3xl overflow-hidden p-5 space-y-4">
+            <div class="skeleton-box h-24 w-full rounded-2xl"></div>
+            <div class="skeleton-box h-5 w-3/4 rounded-lg"></div>
+            <div class="skeleton-box h-3 w-1/2 rounded-lg"></div>
+            <div class="space-y-2 pt-2">
+              <div class="skeleton-box h-3 w-full rounded-lg"></div>
+              <div class="skeleton-box h-3 w-5/6 rounded-lg"></div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Favoritos + JSON
+    function updateFavCounter() {
+      document.getElementById('favCounter').textContent = savedFavorites.length;
+    }
+
+    function toggleFavorite(carrera, btnElement) {
+      const index = savedFavorites.findIndex(f => f.carrera === carrera.carrera);
+      if (index > -1) {
+        savedFavorites.splice(index, 1);
+        if (btnElement) btnElement.innerHTML = '🤍 Guardar';
+      } else {
+        savedFavorites.push(carrera);
+        if (btnElement) btnElement.innerHTML = '🔖 Guardada';
+      }
+      localStorage.setItem('whatdoaistudy_favs', JSON.stringify(savedFavorites));
+      updateFavCounter();
+    }
+
+    function exportFavoritesJSON() {
+      if (savedFavorites.length === 0) return alert('No tienes carreras guardadas para exportar.');
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(savedFavorites, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "WhatDoAIStudy_Ruta.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function importFavoritesJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            savedFavorites = imported;
+            localStorage.setItem('whatdoaistudy_favs', JSON.stringify(savedFavorites));
+            updateFavCounter();
+            renderFavoritesList();
+          } else {
+            alert('El archivo JSON no tiene el formato válido.');
+          }
+        } catch {
+          alert('Error al leer el archivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleFavoritesModal() {
+      const modal = document.getElementById('favoritesModal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        renderFavoritesList();
+      }
+    }
+
+    function renderFavoritesList() {
+      const list = document.getElementById('favoritesList');
+      if (savedFavorites.length === 0) {
+        list.innerHTML = '<p class="text-sm theme-muted text-center py-8">Aún no has guardado ninguna carrera. Presiona "🤍 Guardar" en tus opciones favoritas.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      savedFavorites.forEach((itemData, idx) => {
+        const item = document.createElement('div');
+        item.className = 'theme-input border p-4 rounded-2xl flex items-center justify-between gap-3';
+        item.innerHTML = `
+          <div>
+            <h4 class="font-bold text-sm">${itemData.carrera} <span class="text-xs theme-muted">(${itemData.duracion_aprox})</span></h4>
+            <p class="text-xs theme-muted mt-0.5">🏫 ${(itemData.universidades || []).join(' • ')}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="https://www.google.com/search?q=${encodeURIComponent('plan de estudios ' + itemData.carrera + ' ' + (itemData.universidades?.[0] || ''))}" target="_blank"
+               class="theme-badge border px-2.5 py-1.5 rounded-lg text-xs font-bold hover:opacity-80">
+              🔍 Plan
+            </a>
+            <button onclick="removeFavorite(${idx})" class="text-xs text-red-500 font-bold px-2 py-1.5 hover:bg-red-500/10 rounded-lg">
+              Quitar
+            </button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function removeFavorite(idx) {
+      savedFavorites.splice(idx, 1);
+      localStorage.setItem('whatdoaistudy_favs', JSON.stringify(savedFavorites));
+      updateFavCounter();
+      renderFavoritesList();
+    }
+
+    function safeParseJSON(text) {
+      let cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        cleaned = cleaned.substring(firstBrace, lastBrace + 1);
+      }
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        let repaired = cleaned
+          .replace(/,\s*([\]}])/g, '$1')
+          .replace(/}\s*{/g, '},{')
+          .replace(/]\s*"/g, '],"')
+          .replace(/[\u0000-\u0019]+/g, ' ');
+        return JSON.parse(repaired);
+      }
+    }
+
+    // MOTOR PRINCIPAL: Cloudflare Worker
+    async function callCloudflareProxy(prompt) {
+      if (!CLOUDFLARE_WORKER_URL) return null;
+      try {
+        const res = await fetch(CLOUDFLARE_WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const parsed = safeParseJSON(data.raw);
+        if (parsed && Array.isArray(parsed.carreras)) {
+          return { data: parsed, engine: `${data.engine}` };
+        }
+      } catch { return null; }
+      return null;
+    }
+
+    async function callOpenRouter(apiKey, prompt) {
+      const freeModels = ['meta-llama/llama-3.3-70b-instruct:free', 'mistralai/mistral-small-3.1-24b-instruct:free'];
+      for (const model of freeModels) {
+        try {
+          const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], temperature: 0.7 })
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const parsed = safeParseJSON(data.choices[0].message.content);
+          if (parsed && Array.isArray(parsed.carreras)) return { data: parsed, engine: `OpenRouter (${model.split('/')[1]})` };
+        } catch { continue; }
+      }
+      return null;
+    }
+
+    async function callGroq(apiKey, prompt) {
+      const groqModels = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+      for (const model of groqModels) {
+        try {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], response_format: { type: 'json_object' }, temperature: 0.7 })
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const parsed = safeParseJSON(data.choices[0].message.content);
+          if (parsed && Array.isArray(parsed.carreras)) return { data: parsed, engine: `Groq (${model})` };
+        } catch { continue; }
+      }
+      return null;
+    }
+
+    async function callGemini(apiKey, prompt) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.7, maxOutputTokens: 4096, responseMimeType: "application/json" }
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const parsed = safeParseJSON(data.candidates[0].content.parts[0].text);
+        if (parsed && Array.isArray(parsed.carreras)) return { data: parsed, engine: 'Google Gemini Flash' };
+      } catch { return null; }
+      return null;
+    }
+
+    async function callPollinationsFree(prompt) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const res = await fetch('https://text.pollinations.ai/openai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: 'openai',
+              messages: [
+                { role: 'system', content: 'Eres un orientador vocacional experto. Responde siempre ÚNICAMENTE con un objeto JSON válido.' },
+                { role: 'user', content: prompt }
+              ],
+              response_format: { type: 'json_object' },
+              seed: Math.floor(Math.random() * 100000) + attempt
+            })
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const parsed = safeParseJSON(data.choices[0].message.content);
+          if (parsed && Array.isArray(parsed.carreras)) {
+            return { data: parsed, engine: 'WhatDoAI Cloud Engine (Respaldo)' };
+          }
+        } catch {}
+      }
+      throw new Error('No se pudo conectar con los motores de IA en este momento. Intenta de nuevo.');
+    }
+
+    async function generateCareers() {
+      const openrouterKey = document.getElementById('openrouterKey').value.trim();
+      const groqKey = document.getElementById('groqKey').value.trim();
+      const geminiKey = document.getElementById('geminiKey').value.trim();
+      const country = document.getElementById('countryInput').value.trim();
+      const state = document.getElementById('stateInput').value.trim();
+      const uniType = document.getElementById('uniTypeInput').value;
+      const extra = document.getElementById('extraPrompt').value.trim();
+
+      document.getElementById('errorBox').classList.add('hidden');
+
+      if (selectedSubjects.size === 0) return showError('Selecciona al menos una materia o área de interés.');
+      if (!country) return showError('Escribe el país donde deseas estudiar.');
+
+      const btn = document.getElementById('generateBtn');
+      const loading = document.getElementById('loadingState');
+      const loadingText = document.getElementById('loadingText');
+      const resultsSection = document.getElementById('resultsSection');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+      renderSkeletons(selectedCount);
+      loading.classList.remove('hidden');
+      resultsSection.classList.add('hidden');
+
+      const subjectsList = Array.from(selectedSubjects).join(', ');
+      const locationText = state ? `${state}, ${country}` : country;
+
+      const prompt = `Actúa como un orientador vocacional y académico experto para WhatDoAIStudy?. Recomienda exactamente ${selectedCount} carreras universitarias o especialidades reales que encajen con este perfil:
+- Materias y áreas favoritas del estudiante: ${subjectsList}.
+- Ubicación donde desea estudiar: ${locationText}.
+- Preferencia de institución: ${uniType}.
+${extra ? `- Metas o intereses adicionales del estudiante: "${extra}".` : ''}
+
+Para cada carrera, incluye de 2 a 4 universidades reales y reconocidas en ${locationText} (o en ${country} si es una carrera muy especializada) donde realmente se imparta esa carrera.
+Devuelve un JSON válido con esta estructura exacta (no uses comillas dobles dentro de las descripciones):
+{
+  "carreras": [
+    {
+      "carrera": "Nombre oficial de la carrera o ingeniería",
+      "area": "Área académica (ej. Tecnología e Ingeniería)",
+      "afinidad_porcentaje": 97,
+      "duracion_aprox": "4 - 4.5 años",
+      "campo_laboral": "Ej. Desarrollo de Software, Ciencia de Datos, Consultoría",
+      "universidades": ["Universidad 1 (Ciudad)", "Universidad 2 (Ciudad)"],
+      "razon_personalizada": "Explicación clara y motivadora de por qué encaja con sus materias y qué hará en el mundo real."
+    }
+  ]
+}`;
+
+      try {
+        let finalOutcome = null;
+
+        if (!finalOutcome && openrouterKey) {
+          loadingText.textContent = 'Consultando motor OpenRouter...';
+          finalOutcome = await callOpenRouter(openrouterKey, prompt);
+        }
+        if (!finalOutcome && groqKey) {
+          loadingText.textContent = 'Consultando motor Groq...';
+          finalOutcome = await callGroq(groqKey, prompt);
+        }
+        if (!finalOutcome && geminiKey) {
+          loadingText.textContent = 'Consultando motor Google Gemini...';
+          finalOutcome = await callGemini(geminiKey, prompt);
+        }
+
+        if (!finalOutcome) {
+          loadingText.textContent = 'Analizando carreras y universidades en servidores WhatDoAI...';
+          finalOutcome = await callCloudflareProxy(prompt);
+        }
+
+        if (!finalOutcome) {
+          loadingText.textContent = 'Conectando con motor de respaldo en la nube...';
+          finalOutcome = await callPollinationsFree(prompt);
+        }
+
+        document.getElementById('engineUsedLabel').textContent = `Motor utilizado: ${finalOutcome.engine} • Ubicación: ${locationText}`;
+        renderCards(finalOutcome.data.carreras, locationText);
+
+      } catch (err) {
+        showError('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+        loading.classList.add('hidden');
+      }
+    }
+
+    function renderCards(carreras, locationText) {
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = '';
+      document.getElementById('resultsBadge').textContent = `${carreras.length} carreras ideales`;
+
+      carreras.forEach((item, i) => {
+        const matchScore = item.afinidad_porcentaje || (98 - i * 2);
+        const isFav = savedFavorites.some(f => f.carrera === item.carrera);
+        
+        const unisList = (item.universidades || [])
+          .map(u => `<span class="theme-badge border text-[11px] px-2.5 py-1 rounded-md font-bold inline-block">🏫 ${u}</span>`)
+          .join('');
+
+        const card = document.createElement('article');
+        card.style.animationDelay = `${i * 80}ms`;
+        card.className = 'animate-card game-card theme-card border group rounded-3xl flex flex-col justify-between shadow-lg hover:-translate-y-1.5';
+        
+        const searchQuery = encodeURIComponent(`${item.carrera} universidades en ${locationText}`);
+
+        card.innerHTML = `
+          <div>
+            <div class="theme-gradient-btn h-24 w-full p-4 flex items-end justify-between relative">
+              <div>
+                <span class="bg-black/25 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider">
+                  🎯 ${matchScore}% Afinidad
+                </span>
+                <p class="text-xs font-bold uppercase tracking-wider opacity-95 mt-1">${item.area || 'Especialidad Universitaria'}</p>
+              </div>
+              <span class="bg-black/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg">⏱️ ${item.duracion_aprox}</span>
+            </div>
+
+            <div class="p-5 space-y-3">
+              <div>
+                <h3 class="font-display text-lg font-bold leading-snug">${item.carrera}</h3>
+                <p class="text-xs theme-muted mt-1 font-medium">💼 ${item.campo_laboral}</p>
+              </div>
+              <p class="text-sm theme-muted leading-relaxed">
+                ${item.razon_personalizada}
+              </p>
+            </div>
+          </div>
+          
+          <div class="px-5 pb-5 pt-2 space-y-3">
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider theme-muted">Dónde estudiarla:</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${unisList}
+              </div>
+            </div>
+            
+            <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border-color)">
+              <a href="https://www.google.com/search?q=${searchQuery}" target="_blank"
+                 class="theme-input border flex-1 text-center py-2 rounded-xl text-xs font-bold hover:opacity-80 transition">
+                🔍 Ver Planes y Admisión
+              </a>
+              <button type="button" class="fav-btn theme-input border px-3.5 py-2 rounded-xl text-xs font-bold hover:opacity-80 transition">
+                ${isFav ? '🔖 Guardada' : '🤍 Guardar'}
+              </button>
+            </div>
+          </div>
+        `;
+
+        const favBtn = card.querySelector('.fav-btn');
+        favBtn.onclick = () => toggleFavorite(item, favBtn);
+
+        grid.appendChild(card);
+      });
+
+      document.getElementById('resultsSection').classList.remove('hidden');
+      document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // =========================================
+    // MOTOR DE MÚSICA LO-FI DE ESTUDIO (WEB AUDIO API)
+    // =========================================
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let musicInterval = null;
+    let masterGain = null;
+
+    const STUDY_CHORDS = {
+      default:     [[261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 349.23], [196.00, 246.94, 293.66, 392.00]],
+      ingenieria:  [[220.00, 261.63, 329.63, 392.00], [196.00, 246.94, 293.66, 369.99], [174.61, 220.00, 261.63, 329.63], [164.81, 196.00, 246.94, 293.66]],
+      salud:       [[293.66, 369.99, 440.00, 554.37], [246.94, 293.66, 369.99, 440.00], [196.00, 246.94, 293.66, 369.99], [220.00, 277.18, 329.63, 415.30]],
+      humanidades: [[329.63, 415.30, 493.88, 622.25], [277.18, 329.63, 415.30, 493.88], [220.00, 277.18, 329.63, 415.30], [246.94, 311.13, 369.99, 466.16]],
+      negocios:    [[146.83, 220.00, 261.63, 329.63], [130.81, 196.00, 246.94, 293.66], [110.00, 164.81, 196.00, 246.94], [123.47, 185.00, 220.00, 277.18]]
+    };
+
+    let chordStep = 0;
+
+    function playAmbientPad(frequencies) {
+      if (!audioCtx || !isMusicPlaying) return;
+      const now = audioCtx.currentTime;
+
+      frequencies.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(580, now);
+
+        noteGain.gain.setValueAtTime(0.0001, now);
+        noteGain.gain.exponentialRampToValueAtTime(0.055, now + 1.3);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+
+        osc.connect(filter);
+        filter.connect(noteGain);
+        noteGain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 4.5);
+      });
+    }
+
+    function toggleAmbientMusic() {
+      const icon = document.getElementById('musicIcon');
+      const btn = document.getElementById('musicBtn');
+
+      if (!isMusicPlaying) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        isMusicPlaying = true;
+        icon.textContent = '🔊';
+        btn.classList.add('theme-badge');
+
+        const triggerNextChord = () => {
+          const currentTheme = document.body.getAttribute('data-theme') || 'default';
+          const progression = STUDY_CHORDS[currentTheme] || STUDY_CHORDS.default;
+          playAmbientPad(progression[chordStep % progression.length]);
+          chordStep++;
+        };
+
+        triggerNextChord();
+        musicInterval = setInterval(triggerNextChord, 4000);
+      } else {
+        isMusicPlaying = false;
+        clearInterval(musicInterval);
+        icon.textContent = '🔇';
+        btn.classList.remove('theme-badge');
+      }
+    }
+  </script>
+</body>
+</html>
